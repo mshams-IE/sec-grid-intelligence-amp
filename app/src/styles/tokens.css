@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-se-blue: #0066cc;
+  --color-se-navy: #001f5e;
+  --color-se-green: #1fbc8e;
+  --color-se-pale: #e6f2ff;
+  --color-se-surface: #f5f6f9;
+  --color-se-border: #e6e9ef;
+  --color-se-severity-high: #c62828;
+  --color-se-severity-med: #f57c00;
+  --color-map-surface: #001f5e;
+  --font-display: 'SE Sans', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+@font-face {
+  font-family: 'SE Sans';
+  src: local('Segoe UI'), local('Noto Sans');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+html {
+  font-family: var(--font-display);
+  background: var(--color-se-surface);
+  color: var(--color-se-navy);
+}
+
+html[data-presentation='large'] {
+  font-size: 112%;
+}
+
+html[data-distraction-free='true'] .app-chrome {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

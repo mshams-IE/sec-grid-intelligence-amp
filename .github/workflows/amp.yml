@@ -1,0 +1,45 @@
+name: AMP checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+      - name: Server tests (Python 3.10, as on the Cloudera AI runtime)
+        run: python -m unittest discover -s amp -v
+      - name: AMP metadata parses and points at real scripts
+        run: |
+          pip install --quiet pyyaml
+          python - <<'EOF'
+          import os, yaml
+          meta = yaml.safe_load(open('.project-metadata.yaml'))
+          assert meta['specification_version'] == 1.0
+          for task in meta['tasks']:
+              if 'script' in task:
+                  assert os.path.exists(task['script']), task['script']
+          assert os.path.exists('amp/www/index.html')
+          print('metadata OK:', [t['type'] for t in meta['tasks']])
+          EOF
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build

@@ -1,0 +1,74 @@
+name: Executive Grid Intelligence
+description: >-
+  Executive operating picture for an electricity utility: live outages, substation health,
+  customer impact and restoration planning on a map of the Kingdom, with Digital Experts
+  that answer in English and Arabic using a Cloudera AI Inference model. Every figure the
+  model quotes is checked against the governed operating snapshot.
+author: Cloudera
+specification_version: 1.0
+prototype_version: 1.0
+date: "2026-12-14"
+
+environment_variables:
+  EXPERT_BASE_URL:
+    default: ""
+    description: >-
+      OpenAI-compatible base URL of the model endpoint, ending in /v1. For Cloudera AI Inference,
+      copy it from the endpoint's details page, e.g.
+      https://<inference-host>/namespaces/serving-default/endpoints/<endpoint-name>/v1
+    required: true
+  EXPERT_MODEL:
+    default: ""
+    description: >-
+      Model id served by the endpoint (the "Model ID" on the Cloudera AI Inference endpoint page),
+      or the deployment name for Azure OpenAI. Choose a model that supports tool calling.
+    required: true
+  EXPERT_API_KEY:
+    default: "auto"
+    description: >-
+      "auto" uses this workload's own CDP token (/tmp/jwt), refreshed on every request. Otherwise
+      paste a CDP token or API key that is allowed to call the endpoint.
+    required: true
+  EXPERT_CA_BUNDLE:
+    default: ""
+    description: >-
+      Optional path to a CA bundle file, only if the endpoint's certificate is signed by a private CA
+      that the runtime does not already trust.
+    required: false
+
+runtimes:
+  - editor: PBJ Workbench
+    kernel: Python 3.10
+    edition: Standard
+
+tasks:
+  - type: create_job
+    name: Check Digital Expert model connection
+    entity_label: check_model
+    script: amp/check_model.py
+    arguments: None
+    short_summary: Create a job that checks the model endpoint is reachable and supports tool calling.
+    kernel: python3
+    cpu: 1
+    memory: 2
+    environment:
+      TASK_TYPE: CREATE/RUN_JOB
+
+  - type: run_job
+    entity_label: check_model
+    short_summary: Check the Digital Expert model connection. Deployment stops here if the model cannot be reached.
+
+  - type: start_application
+    name: Executive Grid Intelligence
+    subdomain: grid-intelligence
+    script: amp/launch_app.py
+    short_summary: Start the Executive Grid Intelligence application.
+    long_summary: >-
+      Serves the prebuilt web app (no Node.js or package installs needed) and relays Digital Expert
+      questions to the configured model. Works on air-gapped workspaces: the app loads no external
+      maps, fonts or scripts.
+    kernel: python3
+    cpu: 1
+    memory: 2
+    environment_variables:
+      TASK_TYPE: START_APPLICATION

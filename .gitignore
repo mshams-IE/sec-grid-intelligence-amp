@@ -1,0 +1,9 @@
+node_modules/
+app/dist/
+app/dist-offline/
+app/test-results/
+app/playwright-report/
+__pycache__/
+*.pyc
+.env
+.env.*
